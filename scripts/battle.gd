@@ -268,7 +268,9 @@ func _ult(u: U) -> void:
 	Fx.text(u.node.global_position + Vector3(0, 3.2, 0), Data.ult_name(u.id, u.lv), UI.GOLD, 130, 0.6)
 	Fx.ring(u.home, col, 5.0); Fx.burst(u.node.global_position + Vector3(0, 1.2, 0), col, 50, 3.5)
 	Sfx.play("bell", 0.6, 0.8); Sfx.buzz(30)
-	_face(u, Vector3(0, 0, -u.home.z * 2))
+	# فريقي يزأر باتّجاه الكاميرا (حتى ما يبيّن الظهر)
+	if u.side == 0: _face(u, Vector3(cam.position.x, 0, cam.position.z))
+	else: _face(u, Vector3(0, 0, -u.home.z * 2))
 	var len: float = u.node.play("Ultimate", 0.1)
 	await wait(len * 0.48)
 	Engine.time_scale = 0.35
