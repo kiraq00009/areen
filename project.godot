@@ -8,6 +8,13 @@ run/main_scene="res://scenes/main.tscn"
 config/icon="res://icon.png"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[autoload]
+
+Data="*res://scripts/data.gd"
+State="*res://scripts/state.gd"
+Sfx="*res://scripts/sfx.gd"
+Fx="*res://scripts/fx.gd"
+
 [display]
 
 window/size/viewport_width=720
@@ -17,6 +24,10 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[internationalization]
+
+locale/include_text_server_data=true
 
 [gui]
 
