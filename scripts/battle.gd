@@ -34,8 +34,8 @@ var auto := false
 var running := false
 var focus = null
 var focus_k := 0.0
-const CAM_POS := Vector3(0, 7.4, 11.2)
-const CAM_LOOK := Vector3(0, 0.6, -0.7)
+const CAM_POS := Vector3(0, 5.6, 11.6)
+const CAM_LOOK := Vector3(0, 1.0, -1.2)
 const SLOT_X := [0.0, -1.85, 1.85]
 const SLOT_Z := [2.3, 3.1, 3.1]
 
@@ -50,7 +50,8 @@ func _spawn(side: int, i: int, c: Dictionary) -> U:
 	u.gauge = randf() * 40.0
 	var z: float = SLOT_Z[i] * (1 if side == 0 else -1)
 	u.home = Vector3(SLOT_X[i], 0, z)
-	u.face = PI if side == 0 else 0.0
+	# فريقي ما يدير ظهره للكاميرا (الظهر مرسوم من الصورة الأماميّة): وقفة ثلاثة أرباع
+	u.face = ([0.9, 1.2, -1.2][i] if side == 0 else 0.0)
 	var m := Node3D.new(); m.set_script(Monster)
 	arena.add_child(m)
 	m.position = u.home + Vector3(0, 6, 0)
@@ -239,7 +240,7 @@ func _hurt(t: U, dmg: float, from, crit := false, em := 1.0) -> void:
 	Fx.burst(chest, col, 48 if crit else 26, 6.5 if crit else 4.5)
 	Fx.burst(chest, Color.WHITE, 10, 3.0, 0.06)
 	Fx.shake(0.28 if crit else 0.12)
-	Fx.text(chest + Vector3(0, 0.9, 0), ("ضربة قاضية! %d" % d) if crit else str(d), Color(1, 0.88, 0.3) if crit else (Color(1, 0.7, 0.3) if em > 1 else Color.WHITE), 120 if crit else 90)
+	Fx.text(chest + Vector3(0, 0.9, 0), ("%d!" % d) if crit else str(d), Color(1, 0.88, 0.3) if crit else (Color(1, 0.7, 0.3) if em > 1 else Color.WHITE), 120 if crit else 90)
 	if em > 1: Fx.text(chest + Vector3(0, 0.3, 0), "تفوّق!", Color(1, 0.6, 0.3), 60, 0.8)
 	Sfx.play("hit" if randf() < 0.5 else "hit2", 0.85)
 	if crit: Sfx.buzz(40)

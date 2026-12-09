@@ -166,7 +166,7 @@ func _process(delta: float) -> void:
 	var pos: Vector3; var look: Vector3
 	if view == "detail":
 		pos = Vector3(sin(t * 0.3) * 0.6, 2.0, 6.4); look = Vector3(0, 0.75, 0)
-		for m in shown: m.rotation.y += delta * 0.35
+		for m in shown: m.rotation.y = sin(t * 0.45) * 0.6
 	else:
 		pos = Vector3(sin(t * 0.18) * 1.6, 3.1, 8.6); look = Vector3(0, 0.55, 0)
 	cam.position = cam.position.lerp(pos, minf(1.0, delta * 2.5))
@@ -417,9 +417,13 @@ func show_collection() -> void:
 		elif c.get("new", false): badge = "جديد!"
 		var cw := UI.card(c, 218.0, badge)
 		var uid: int = c["uid"]
+		var down := [Vector2.ZERO]
+		cw.mouse_filter = Control.MOUSE_FILTER_PASS
 		cw.gui_input.connect(func(e):
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-				Sfx.play("click", 0.6); show_detail(uid))
+			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+				if e.pressed: down[0] = e.global_position
+				elif e.global_position.distance_to(down[0]) < 18:
+					Sfx.play("click", 0.6); show_detail(uid))
 		g.add_child(cw)
 
 # ---------------- تفاصيل الوحش + الدمج ----------------
@@ -603,6 +607,17 @@ func _result(win: bool) -> void:
 # ---------------- جولة اختبار تلقائيّة (للتسجيل) ----------------
 func _run_test() -> void:
 	State.coins = 3000; State.save_game()
+	if test == "gallery":
+		for id in ["fire", "nature", "water", "shadow", "storm"]:
+			for lv in [1, 3]:
+				var c := State.add_card(id, lv)
+				show_detail(c["uid"]); act_t = 99.0
+				await sleep(1.2); shown[0].play("Attack"); await sleep(1.6); shown[0].play("Death"); await sleep(1.6)
+		return
+	if test == "battle":
+		State.stage = 5
+		for c in State.cards: c["lv"] = 2
+		await sleep(2.0); start_battle(); return
 	await sleep(3.0)
 	show_chests(); await sleep(1.2)
 	await _open_chest("gold", "buy")
