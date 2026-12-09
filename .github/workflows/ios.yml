@@ -1,0 +1,47 @@
+name: ios
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      GV: 4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_2*.app 2>/dev/null | sort -V | tail -1)
+          [ -z "$X" ] && X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "using $X"; sudo xcode-select -s "$X"; xcodebuild -version
+      - name: Godot + templates
+        run: |
+          curl -sSLo g.zip https://github.com/godotengine/godot/releases/download/${GV}-stable/Godot_v${GV}-stable_macos.universal.zip
+          unzip -q g.zip
+          curl -sSLo t.tpz https://github.com/godotengine/godot/releases/download/${GV}-stable/Godot_v${GV}-stable_export_templates.tpz
+          mkdir -p "$HOME/Library/Application Support/Godot/export_templates/${GV}.stable"
+          unzip -q t.tpz -d tt
+          mv tt/templates/* "$HOME/Library/Application Support/Godot/export_templates/${GV}.stable/"
+          rm -rf tt t.tpz g.zip
+      - name: Export Xcode project
+        run: |
+          G="Godot.app/Contents/MacOS/Godot"
+          "$G" --headless --path . --import || true
+          mkdir -p build/ios
+          "$G" --headless --path . --export-release "iOS" build/ios/Areen.ipa 2>&1 | tee export.log
+          ls -la build/ios
+      - name: Build unsigned IPA
+        run: |
+          cd build/ios
+          xcodebuild -project Areen.xcodeproj -scheme Areen -configuration Release -sdk iphoneos \
+            -archivePath AR.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" 2>&1 | tail -40
+          mkdir -p Payload && cp -R AR.xcarchive/Products/Applications/*.app Payload/
+          zip -qry ../../Areen.ipa Payload
+          ls -la ../../Areen.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipa
+          path: |
+            Areen.ipa
+            export.log
